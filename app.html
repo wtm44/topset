@@ -3447,21 +3447,8 @@ function startHomeNext() {
 
 // Best estimated 1RM for squat / bench / deadlift, with the set it came from
 function homeBestLift(canonical) {
-  const aliases = (typeof RATIO_ALIASES !== 'undefined' && RATIO_ALIASES[canonical]) || [canonical.toLowerCase()];
-  let best = null;
-  data.sessions.forEach(s => (s.exercises || []).forEach(ex => {
-    const n = String(ex.name || '').toLowerCase();
-    if (!aliases.some(a => n.includes(a))) return;
-    const sets = ex.setData || (ex.weight ? [{ reps: ex.reps, weight: ex.weight }] : []);
-    sets.forEach(sd => {
-      if (sd.reps != null && /f/i.test(String(sd.reps))) return;
-      const w = parseFloat(sd.weight) || 0, r = parseInt(sd.reps) || 1;
-      if (!w) return;
-      const est = w * (1 + r / 30);
-      if (!best || est > best.est) best = { est, w, r, date: s.date };
-    });
-  }));
-  return best;
+  const pr = bestAdjustedPRFor(canonical);
+  return pr ? { est: pr.adjusted1RM, w: pr.weight, r: pr.reps, date: pr.date } : null;
 }
 
 function renderHome() {
@@ -4023,9 +4010,10 @@ function renderHeatmap() {
 }
 
 // ===== PR by rep range =====
-function renderPRs() {
+// One shared calculation for every estimated 1RM in the app (Stats PRs, strength ratios, Home best lifts):
+// Epley, credited for earlier working sets of the same exercise (+2.5% each at >=85% of the weight, max +10%)
+function computePRMap() {
   const prMap = {};
-
   data.sessions.forEach(s => {
     (s.exercises||[]).forEach(ex => {
       // Parse all sets from setData (preferred) or fall back to flat fields
@@ -4075,6 +4063,22 @@ function renderPRs() {
       });
     });
   });
+  return prMap;
+}
+
+// Best fatigue-adjusted PR across every exercise matching squat / bench / deadlift etc.
+function bestAdjustedPRFor(canonical) {
+  const aliases = (typeof RATIO_ALIASES !== 'undefined' && RATIO_ALIASES[canonical]) || [String(canonical).toLowerCase()];
+  let best = null;
+  Object.entries(computePRMap()).forEach(([name, pr]) => {
+    const n = String(name).toLowerCase();
+    if (aliases.some(a => n.includes(a)) && (!best || pr.adjusted1RM > best.adjusted1RM)) best = pr;
+  });
+  return best;
+}
+
+function renderPRs() {
+  const prMap = computePRMap();
 
   const list = document.getElementById('pr-list');
   const entries = Object.entries(prMap);
@@ -4346,25 +4350,8 @@ const RATIO_ALIASES = {
 };
 
 function getBestPRForRatioExercise(canonicalName) {
-  const aliases = RATIO_ALIASES[canonicalName] || [canonicalName.toLowerCase()];
-  let best = 0;
-  data.sessions.forEach(s => {
-    (s.exercises||[]).forEach(ex => {
-      const n = ex.name.toLowerCase();
-      if (aliases.some(a => n.includes(a))) {
-        const sets = ex.setData || (ex.weight ? [{reps: ex.reps, weight: ex.weight}] : []);
-        sets.forEach(sd => {
-          const w = parseFloat(sd.weight) || 0;
-          const r = parseInt(sd.reps) || 1;
-          if (!/f/i.test(String(sd.reps ?? ''))) {
-            const est = w * (1 + r / 30); // Epley
-            if (est > best) best = est;
-          }
-        });
-      }
-    });
-  });
-  return best;
+  const pr = bestAdjustedPRFor(canonicalName);
+  return pr ? pr.adjusted1RM : 0;
 }
 
 function getTierForRatio(ratio, standards) {
