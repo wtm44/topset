@@ -76,7 +76,7 @@
 
   header {
     display: flex; align-items: center; justify-content: space-between;
-    padding: 16px 24px; border-bottom: 1px solid var(--border);
+    padding: calc(16px + env(safe-area-inset-top, 0px)) 24px 16px; border-bottom: 1px solid var(--border);
     background: var(--surface); position: sticky; top: 0; z-index: 100;
   }
   .logo { font-family: 'Bebas Neue', sans-serif; font-size: 28px; letter-spacing: 2px; color: var(--accent); }
@@ -213,6 +213,11 @@
   .set-input { background: var(--surface3); border: 1px solid var(--border2); color: var(--text); font-family: 'DM Mono', monospace; font-size: 13px; padding: 6px 8px; border-radius: var(--radius-sm); outline: none; width: 100%; transition: border-color 0.15s; text-align: center; }
   .set-input:focus { border-color: var(--accent); }
   .set-input.failed { border-color: rgba(255,95,95,0.5); background: rgba(255,95,95,0.06); color: var(--red); }
+  .fail-btn { width: 34px; height: 34px; border-radius: 8px; border: 1px solid var(--border2); background: none; color: var(--text3);
+    font: 600 13px 'DM Sans', sans-serif; cursor: pointer; display: flex; align-items: center; justify-content: center; margin: 0 auto; }
+  .fail-btn:hover { color: var(--text2); border-color: var(--text3); }
+  .fail-btn.on { background: rgba(255,92,92,0.14); border-color: var(--red); color: var(--red); }
+  .sets-table td.fail-cell { width: 40px; padding-left: 2px; padding-right: 2px; }
   .remove-set-btn { background: none; border: none; color: var(--text3); cursor: pointer; font-size: 14px; width: 28px; height: 28px; display: flex; align-items: center; justify-content: center; border-radius: var(--radius-sm); transition: all 0.15s; }
   .remove-set-btn:hover { color: var(--red); background: rgba(255,95,95,0.1); }
   .exercise-block-footer { padding: 6px 12px 10px; display: flex; gap: 8px; align-items: center; justify-content: space-between; }
@@ -289,7 +294,7 @@
   .search-bar:focus { border-color: var(--accent); }
 
   /* ===== AUTH SCREEN ===== */
-  #auth-screen { display:none; position:fixed; inset:0; z-index:600; background:var(--bg); align-items:center; justify-content:center; padding:20px; overflow-y:auto; }
+  #auth-screen { display:none; position:fixed; inset:0; z-index:600; background:var(--bg); align-items:center; justify-content:center; padding:calc(20px + env(safe-area-inset-top, 0px)) 20px calc(20px + env(safe-area-inset-bottom, 0px)); overflow-y:auto; }
   .auth-card { width:100%; max-width:380px; background:var(--surface); border:1px solid var(--border2); border-radius:16px; padding:28px 24px; }
   .auth-tabs { display:flex; gap:4px; background:var(--surface2); border-radius:var(--radius-sm); padding:4px; margin:20px 0 18px; }
   .auth-tab { flex:1; background:none; border:none; color:var(--text2); font-family:'DM Sans',sans-serif; font-size:13px; font-weight:500; padding:9px; border-radius:4px; cursor:pointer; }
@@ -523,7 +528,7 @@
   @media (max-width: 600px) {
     /* ── Layout ── */
     .app { padding-bottom: 64px; }
-    header { padding: 10px 14px; }
+    header { padding: calc(10px + env(safe-area-inset-top, 0px)) 14px 10px; }
     header > div:first-child .logo { font-size: 20px; }
     header > div:first-child svg { width: 140px; height: 32px; }
     header > div:first-child span { display: none; }
@@ -569,7 +574,7 @@
     /* ── Session modal — full-height bottom sheet ── */
     #session-modal { align-items: flex-end; padding: 0; }
     #session-modal .modal {
-      max-height: 95vh; height: 95vh;
+      max-height: calc(95vh - env(safe-area-inset-top, 0px)); height: calc(95vh - env(safe-area-inset-top, 0px));
       border-radius: 20px 20px 0 0;
       padding: 16px 14px 0;
       margin: 0;
@@ -577,7 +582,7 @@
     }
     .wk-head { top: -16px; margin: -16px -14px 12px; padding: 12px 14px 10px; border-radius: 20px 20px 0 0; }
     #start-sheet { padding: 0; align-items: stretch; }
-    .ss-panel { max-width: none; max-height: none; height: 100%; border-radius: 0; border: none; padding: 20px 20px calc(24px + env(safe-area-inset-bottom, 0px)); }
+    .ss-panel { max-width: none; max-height: none; height: 100%; border-radius: 0; border: none; padding: calc(20px + env(safe-area-inset-top, 0px)) 20px calc(24px + env(safe-area-inset-bottom, 0px)); }
 
     /* ── Bigger form inputs ── */
     .form-group input, .form-group textarea, .form-group select { font-size: 16px; padding: 10px 12px; }
@@ -1147,7 +1152,7 @@
       <div class="guide-card-icon">✕</div>
       <div class="guide-card-title">Logging Failed Sets</div>
       <div class="guide-card-body">
-        Add the letter <strong>f</strong> after a rep count to mark a set as failed — for example <strong class="guide-tag">8f</strong> means you attempted 8 reps but failed the last one.<br><br>
+        Missed reps on a set? Tap the <strong>F</strong> button next to it (or type <strong>f</strong> after the reps on a keyboard). For example, <strong class="guide-tag">8f</strong> means you attempted 8 reps but failed the last one.<br><br>
         Failed sets are <strong>excluded from PR calculations</strong> and 1RM estimates. They're still shown in your log so you have a complete record, but they won't inflate your numbers.<br><br>
         This is especially useful for powerlifting-style training where missed reps are meaningful data, not just noise.
       </div>
@@ -2304,6 +2309,7 @@ function addExerciseRowWithHint(ex, last) {
         <th class="center">Set</th>
         <th>Reps</th>
         <th class="weight-col-header">Weight (${unit()})</th>
+        <th class="center" title="Missed reps on this set? Tap F">Fail</th>
         <th></th>
       </tr></thead>
       <tbody class="sets-body"></tbody>
@@ -2320,6 +2326,17 @@ function addExerciseRowWithHint(ex, last) {
   // Auto-lookup overload hint when name is typed/selected
   const nameInput = block.querySelector('.ex-field-name');
   nameInput.addEventListener('change', () => onExerciseNameChange(block));
+  nameInput.addEventListener('blur', () => onExerciseNameChange(block));
+  // Phones often pick an autocomplete suggestion without firing 'change' until later:
+  // refresh as soon as the typed name matches an exercise you know
+  let _nameTimer = null;
+  nameInput.addEventListener('input', () => {
+    clearTimeout(_nameTimer);
+    _nameTimer = setTimeout(() => {
+      const v = nameInput.value.trim();
+      if (v && (findExerciseByName(v) || getLastLoggedEx(v))) onExerciseNameChange(block);
+    }, 250);
+  });
 
   container.appendChild(block);
 
@@ -2375,6 +2392,26 @@ function addExerciseRowWithHint(ex, last) {
   // Touch drag support for mobile
   initTouchDrag(block, container);
 }
+
+// Recalculate every exercise's hint from its current position (fatigue depends on what comes before it)
+function refreshAllHints() {
+  if (editingSessionId) return;   // editing a past session: no live hints (same as before)
+  const allBlocks = [...document.querySelectorAll('#exercises-container .exercise-block')];
+  allBlocks.forEach((b, i) => {
+    const name = (b.querySelector('.ex-field-name')?.value || '').trim();
+    const existing = b.querySelector('.overload-hint');
+    if (!name) { if (existing) existing.remove(); return; }
+    const bw = isBodyweightEx(name);
+    const precedingNames = allBlocks.slice(0, i).map(pb => pb.querySelector('.ex-field-name').value.trim()).filter(Boolean);
+    const last = getLastLoggedEx(name);
+    const hint = last ? getOverloadSuggestion(last, bw, precedingNames) : null;
+    if (existing) existing.remove();
+    if (hint && last) renderHintIntoBlock(b, hint, last, bw);
+    b.dataset.hintFor = normExName(name);
+  });
+}
+let _hintRefreshTimer = null;
+function queueHintRefresh() { clearTimeout(_hintRefreshTimer); _hintRefreshTimer = setTimeout(refreshAllHints, 60); }
 
 function renderHintIntoBlock(block, hint, last, bw) {
   if (!hint) return;
@@ -2448,6 +2485,8 @@ function renderHintIntoBlock(block, hint, last, bw) {
 function onExerciseNameChange(block) {
   const name = block.querySelector('.ex-field-name').value.trim();
   if (!name) return;
+  if (block.dataset.hintFor === normExName(name) && block.querySelector('.overload-hint')) { queueHintRefresh(); return; }
+  block.dataset.hintFor = normExName(name);
 
   const bw = isBodyweightEx(name);
   applyBodyweightMode(block, bw);
@@ -2548,6 +2587,7 @@ function addSetRowToTbody(tbody, setNum, reps, weight) {
     <td>${setNum}</td>
     <td><input type="text" class="set-input ex-field-reps${failed?' failed':''}" placeholder="—" value="${reps||''}" inputmode="numeric" oninput="onRepInput(this)"></td>
     <td><input type="text" class="set-input ex-field-weight" placeholder="—" value="${weight||''}" inputmode="decimal"></td>
+    <td class="fail-cell"><button type="button" class="fail-btn${failed?' on':''}" onclick="toggleFailSet(this)" aria-pressed="${failed?'true':'false'}" aria-label="Mark set as failed" title="Missed reps? Tap to mark this set failed">F</button></td>
     <td><button class="remove-set-btn" onclick="removeSetRow(this)" title="Remove set">×</button></td>
   `;
   tbody.appendChild(tr);
@@ -2581,11 +2621,22 @@ function renumberSets(tbody) {
 
 function onRepInput(input) {
   const val = input.value.trim().toLowerCase();
-  if (val === '0' || val === 'f' || /\d+f$/.test(val)) {
-    input.classList.add('failed');
-  } else {
-    input.classList.remove('failed');
-  }
+  const failed = val === '0' || val === 'f' || /\d+f$/.test(val);
+  input.classList.toggle('failed', failed);
+  const btn = input.closest('tr')?.querySelector('.fail-btn');
+  if (btn) { btn.classList.toggle('on', failed); btn.setAttribute('aria-pressed', failed ? 'true' : 'false'); }
+}
+
+// F button: marks the set failed by adding "f" to the reps (8 → 8f), the same format typed failures use
+function toggleFailSet(btn) {
+  const input = btn.closest('tr').querySelector('.ex-field-reps');
+  let v = input.value.trim();
+  if (/f$/i.test(v)) v = v.replace(/f$/i, '');
+  else if (v === '0') v = 'f';
+  else v = v + 'f';
+  input.value = v;
+  onRepInput(input);
+  if (typeof queueDraftSave === 'function') queueDraftSave();
 }
 
 function saveSession() {
@@ -2970,7 +3021,7 @@ function getMuscleGroupForExercise(exName) {
 
 function getLastLoggedEx(exName) {
   for (const s of data.sessions) {
-    const exIndex = (s.exercises||[]).findIndex(e => e.name === exName);
+    const exIndex = (s.exercises||[]).findIndex(e => normExName(e.name) === normExName(exName));
     if (exIndex === -1) continue;
     const ex = s.exercises[exIndex];
 
@@ -3143,7 +3194,7 @@ function getOverloadSuggestion(last, bw, currentPrecedingNames) {
     const anyFailed = sets.some(s => s.failed);
     const minReps = Math.min(...repCounts);
     const maxReps = Math.max(...repCounts);
-    const setsSummary = sets.map(s => s.reps !== null ? `${s.reps}${s.failed ? 'F' : ''}` : '?').join(', ');
+    const setsSummary = sets.map(s => s.reps !== null ? `${s.reps}${s.failed ? 'F' : ''}` : (s.failed ? 'F' : '?')).join(', ');
 
     if (!anyFailed && minReps === maxReps) {
       const targetReps = fatigueDiff <= -1 ? minReps + 2 : minReps + 1;
@@ -3178,7 +3229,7 @@ function getOverloadSuggestion(last, bw, currentPrecedingNames) {
   const minReps = Math.min(...repCounts);
   const maxReps = Math.max(...repCounts);
   const numSets = allSets.length;
-  const setsSummary = allSets.map(s => s.reps !== null ? `${s.reps}${s.failed ? 'F' : ''}` : '?').join(', ');
+  const setsSummary = allSets.map(s => s.reps !== null ? `${s.reps}${s.failed ? 'F' : ''}` : (s.failed ? 'F' : '?')).join(', ');
 
   if (allClean) {
     if (minReps >= 10) {
@@ -5052,6 +5103,7 @@ updateDatalist();
 
 document.getElementById('session-modal').addEventListener('click', function(e) { if(e.target===this) closeModal(); else queueDraftSave(); });
 ['input', 'change'].forEach(ev => document.getElementById('session-modal').addEventListener(ev, queueDraftSave));
+new MutationObserver(queueHintRefresh).observe(document.getElementById('exercises-container'), { childList: true });
 document.addEventListener('keydown', e => { if (e.key === 'Escape' && document.getElementById('start-sheet').classList.contains('open')) closeStartSheet(); });
 window.addEventListener('pagehide', () => { if (document.getElementById('session-modal').classList.contains('open')) snapshotDraft(); });
 document.addEventListener('visibilitychange', () => { if (document.hidden && document.getElementById('session-modal').classList.contains('open')) snapshotDraft(); });
