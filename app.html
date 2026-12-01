@@ -201,7 +201,7 @@
 
   /* Exercise block (per-set logging) */
   .exercise-block { background: var(--surface2); border: 1px solid var(--border); border-radius: var(--radius); margin-bottom: 10px; overflow: hidden; }
-  .exercise-block-header { display: grid; grid-template-columns: 24px 1fr auto; gap: 8px; align-items: center; padding: 10px 12px; }
+  .exercise-block-header { display: grid; grid-template-columns: 24px minmax(0,1fr); grid-auto-flow: column; grid-auto-columns: auto; gap: 8px; align-items: center; padding: 10px 12px; }
   .exercise-block-header input { background: var(--surface3); border: 1px solid var(--border2); color: var(--text); font-family: 'DM Sans', sans-serif; font-size: 13px; padding: 7px 10px; border-radius: var(--radius-sm); outline: none; width: 100%; transition: border-color 0.15s; }
   .exercise-block-header input:focus { border-color: var(--accent); }
   .sets-table { width: 100%; border-collapse: collapse; }
@@ -213,6 +213,24 @@
   .set-input { background: var(--surface3); border: 1px solid var(--border2); color: var(--text); font-family: 'DM Mono', monospace; font-size: 13px; padding: 6px 8px; border-radius: var(--radius-sm); outline: none; width: 100%; transition: border-color 0.15s; text-align: center; }
   .set-input:focus { border-color: var(--accent); }
   .set-input.failed { border-color: rgba(255,95,95,0.5); background: rgba(255,95,95,0.06); color: var(--red); }
+  /* Warm-up sets: tap the set number */
+  .sets-table td.set-num { cursor: pointer; user-select: none; -webkit-user-select: none; }
+  .sets-table td.set-num span { display: inline-flex; align-items: center; justify-content: center; min-width: 26px; height: 26px; border-radius: 7px; }
+  .sets-table td.set-num:hover span { background: var(--surface3); }
+  .exercise-row.warmup td.set-num span { background: rgba(255,170,60,0.14); color: #ffb454; font-weight: 600; font-size: 12px; }
+  .exercise-row.warmup .set-input { color: var(--text3); }
+  /* Supersets: link an exercise to the next one */
+  #exercises-container .exercise-block { position: relative; }
+  .ss-link-btn { width: 34px; height: 34px; border-radius: 8px; border: 1px solid transparent; background: none; color: var(--text3);
+    display: flex; align-items: center; justify-content: center; cursor: pointer; flex-shrink: 0; }
+  .ss-link-btn:hover { color: var(--text2); border-color: var(--border2); }
+  .ss-link-btn.on { color: #0e0e0f; background: var(--accent); }
+  #exercises-container .exercise-block:last-child .ss-link-btn:not(.on) { visibility: hidden; }
+  #exercises-container .exercise-block.ss-linked { border-left: 3px solid var(--accent); }
+  #exercises-container .exercise-block.ss-linked { overflow: visible; }
+  #exercises-container .exercise-block.ss-to-next { margin-bottom: 22px; }
+  #exercises-container .exercise-block.ss-to-next::after { content: 'Superset'; position: absolute; left: -3px; bottom: -18px; z-index: 2; line-height: 14px;
+    font: 600 11px 'DM Sans', sans-serif; color: #0e0e0f; background: var(--accent); border-radius: 6px; padding: 1px 8px; }
   .fail-btn { width: 34px; height: 34px; border-radius: 8px; border: 1px solid var(--border2); background: none; color: var(--text3);
     font: 600 13px 'DM Sans', sans-serif; cursor: pointer; display: flex; align-items: center; justify-content: center; margin: 0 auto; }
   .fail-btn:hover { color: var(--text2); border-color: var(--text3); }
@@ -748,7 +766,7 @@
     <button id="unit-toggle-kg" onclick="setUnit('kg')" style="font-family:'DM Mono',monospace;font-size:11px;padding:5px 10px;border-radius:var(--radius-sm);cursor:pointer;transition:all 0.15s;border:1px solid var(--border2);background:none;color:var(--text2);">kg</button>
     <div style="width:1px;height:20px;background:var(--border2);margin:0 2px;"></div>
     <button onclick="exportData()" title="Export your data" style="font-family:'DM Mono',monospace;font-size:11px;padding:5px 10px;border-radius:var(--radius-sm);cursor:pointer;transition:all 0.15s;border:1px solid var(--border2);background:none;color:var(--text2);">↑ Export</button>
-    <label title="Import data from backup" style="font-family:'DM Mono',monospace;font-size:11px;padding:5px 10px;border-radius:var(--radius-sm);cursor:pointer;transition:all 0.15s;border:1px solid var(--border2);background:none;color:var(--text2);">↓ Import<input type="file" accept=".json" onchange="importData(this)" style="display:none;"></label>
+    <label title="Import data from backup" style="font-family:'DM Mono',monospace;font-size:11px;padding:5px 10px;border-radius:var(--radius-sm);cursor:pointer;transition:all 0.15s;border:1px solid var(--border2);background:none;color:var(--text2);">↓ Import<input type="file" accept=".json,.csv,text/csv" onchange="importData(this)" style="display:none;"></label>
     <button id="account-btn" onclick="openAccount()" title="Account" style="font-family:'DM Mono',monospace;font-size:11px;padding:5px 10px;border-radius:var(--radius-sm);cursor:pointer;transition:all 0.15s;border:1px solid rgba(232,255,71,0.35);background:none;color:var(--accent);">Sign in</button>
   </div>
 </nav>
@@ -779,7 +797,7 @@
     </button>
     <label style="display:flex;align-items:center;gap:10px;color:var(--text);font-size:14px;font-family:'DM Sans',sans-serif;padding:10px 0;width:100%;cursor:pointer;">
       <span>↓</span> Import Data
-      <input type="file" accept=".json" onchange="importData(this);closeMobileSettings()" style="display:none;">
+      <input type="file" accept=".json,.csv,text/csv" onchange="importData(this);closeMobileSettings()" style="display:none;">
     </label>
   </div>
 </div>
@@ -1152,6 +1170,7 @@
       <div class="guide-card-icon">✕</div>
       <div class="guide-card-title">Logging Failed Sets</div>
       <div class="guide-card-body">
+        Warming up? Tap a set's <strong>number</strong> to turn it into a warm-up (<strong>W</strong>). Warm-ups are saved with the workout but never count toward hints, PRs or volume. To superset two exercises, tap the <strong>link</strong> button on the first one; the hints and 1RMs then account for the shorter rest.<br><br>
         Missed reps on a set? Tap the <strong>F</strong> button next to it (or type <strong>f</strong> after the reps on a keyboard). For example, <strong class="guide-tag">8f</strong> means you attempted 8 reps but failed the last one.<br><br>
         Failed sets are <strong>excluded from PR calculations</strong> and 1RM estimates. They're still shown in your log so you have a complete record, but they won't inflate your numbers.<br><br>
         This is especially useful for powerlifting-style training where missed reps are meaningful data, not just noise.
@@ -1184,6 +1203,8 @@
       <div class="guide-card-body">
         <strong>Signed in</strong>, every workout saves to this device instantly and syncs to your account a moment later, so it's on every device you sign in on. The dot on the account button shows sync status: green is synced.<br><br>
         <strong>Without an account</strong>, everything stays in this browser only. Clearing browser data or switching devices will lose it unless you've exported first.<br><br>
+        You can delete your account and everything synced to it anytime from <strong>Account → Delete account</strong>. See the <a href="privacy.html" target="_blank" rel="noopener" style="color:var(--accent);">privacy policy</a> for exactly what's stored.<br><br>
+        Coming from <strong>Strong</strong> or <strong>Hevy</strong>? Export your history from that app as a CSV file, then choose it with <strong>Import</strong>. Your workouts are added alongside anything already in Topset.<br><br>
         Either way, <strong>Export</strong> saves a full backup file and <strong>Import</strong> restores one. They're in the top bar on a computer and under <strong>More</strong> on a phone. Your data, your way. No lock-in.
       </div>
     </div>
@@ -1231,8 +1252,20 @@
 </div>
 
 <!-- ACCOUNT PANEL (signed in) -->
+<div class="modal-overlay" id="import-preview" onclick="if(event.target===this)closeImportPreview()">
+  <div class="modal" style="max-width:440px;">
+    <h2 id="imp-title" style="margin-bottom:6px;">Import your history</h2>
+    <div id="imp-body" style="font-size:14px;color:var(--text2);line-height:1.6;"></div>
+    <div class="modal-footer">
+      <button class="btn-ghost" onclick="closeImportPreview()">Cancel</button>
+      <button class="btn-primary" id="imp-go" onclick="confirmHistoryImport()" style="white-space:nowrap;">Import</button>
+    </div>
+  </div>
+</div>
+
 <div class="modal-overlay" id="account-panel" onclick="if(event.target===this)closeAccount()">
   <div class="modal" style="max-width:380px;">
+    <div id="acct-main">
     <h2 style="margin-bottom:6px;">Account</h2>
     <div style="font-size:12px;color:var(--text3);margin-bottom:4px;">Signed in as</div>
     <div id="account-email" style="font-family:'DM Mono',monospace;font-size:14px;color:var(--text);margin-bottom:14px;word-break:break-all;"></div>
@@ -1241,6 +1274,24 @@
       <button class="btn-ghost" onclick="window.TopsetSync && TopsetSync.syncNow()">Sync now</button>
       <button class="btn-ghost" onclick="closeAccount()">Close</button>
       <button class="btn-ghost" onclick="signOut()" style="color:var(--red);border-color:rgba(255,95,95,0.35);">Sign out</button>
+    </div>
+    <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;margin-top:18px;padding-top:14px;border-top:1px solid var(--border);">
+      <a href="privacy.html" target="_blank" rel="noopener" style="font-size:13px;color:var(--text2);">Privacy policy</a>
+      <button type="button" onclick="showDeleteAccount()" style="background:none;border:none;color:var(--text3);font:400 13px 'DM Sans',sans-serif;cursor:pointer;padding:6px 0;">Delete account</button>
+    </div>
+    </div>
+
+    <div id="acct-delete" style="display:none;">
+      <h2 style="margin-bottom:10px;">Delete your account?</h2>
+      <p style="font-size:14px;color:var(--text2);line-height:1.6;margin:0 0 14px;">This permanently deletes your account and every session, exercise, saved workout and program synced to it, and clears Topset's data from this device. It can't be undone.</p>
+      <button type="button" class="btn-ghost btn-sm" onclick="exportData()" style="margin-bottom:16px;">Download a backup first</button>
+      <label for="delete-confirm-input" style="display:block;font-size:13px;color:var(--text2);margin-bottom:6px;">Type <strong style="color:var(--text);">DELETE</strong> to confirm</label>
+      <input type="text" id="delete-confirm-input" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="DELETE" oninput="document.getElementById('delete-error').textContent=''">
+      <div id="delete-error" role="alert" style="font-size:13px;color:var(--red);min-height:18px;margin-top:8px;"></div>
+      <div class="modal-footer">
+        <button class="btn-ghost" onclick="hideDeleteAccount()">Cancel</button>
+        <button class="btn-ghost" id="delete-account-btn" onclick="deleteAccount()" style="color:#fff;background:var(--red);border-color:var(--red);">Delete permanently</button>
+      </div>
     </div>
   </div>
 </div>
@@ -1702,6 +1753,7 @@ function selectExportText() {
 function importData(input) {
   const file = input.files[0];
   if (!file) return;
+  if (/\.csv$/i.test(file.name) || file.type === 'text/csv') { importHistoryFile(file); input.value = ''; return; }
   const reader = new FileReader();
   reader.onload = e => {
     try {
@@ -1730,6 +1782,215 @@ function importData(input) {
   reader.readAsText(file);
 }
 function generateId() { return 'id_' + Math.random().toString(36).substr(2,9); }
+
+// ===== IMPORT HISTORY FROM OTHER APPS (Hevy, Strong) =====
+// Minimal RFC-4180 CSV reader: quoted fields, "" escapes, commas/newlines inside quotes
+function parseCSV(text) {
+  text = text.replace(/^﻿/, '');
+  const rows = []; let row = [], field = '', q = false;
+  for (let i = 0; i < text.length; i++) {
+    const c = text[i];
+    if (q) {
+      if (c === '"') { if (text[i + 1] === '"') { field += '"'; i++; } else q = false; }
+      else field += c;
+    } else if (c === '"') q = true;
+    else if (c === ',') { row.push(field); field = ''; }
+    else if (c === '\n' || c === '\r') {
+      if (c === '\r' && text[i + 1] === '\n') i++;
+      row.push(field); field = '';
+      if (row.length > 1 || row[0] !== '') rows.push(row);
+      row = [];
+    } else field += c;
+  }
+  if (field !== '' || row.length) { row.push(field); rows.push(row); }
+  if (!rows.length) return [];
+  const head = rows[0].map(h => h.trim());
+  return rows.slice(1).map(r => Object.fromEntries(head.map((h, i) => [h, (r[i] ?? '').trim()])));
+}
+
+// "1 Sep 2026, 20:30" (Hevy) · "2023-05-04 18:22:10" (Strong) · anything Date can read → local YYYY-MM-DD
+function parseImportDate(s) {
+  s = String(s || '').trim();
+  const M = { jan: 0, feb: 1, mar: 2, apr: 3, may: 4, jun: 5, jul: 6, aug: 7, sep: 8, oct: 9, nov: 10, dec: 11 };
+  let m = s.match(/^(\d{1,2})\s+([A-Za-z]{3})[a-z]*\.?\s+(\d{4})/);
+  if (m && M[m[2].toLowerCase()] != null) return localDateStr(new Date(+m[3], M[m[2].toLowerCase()], +m[1]));
+  m = s.match(/^([A-Za-z]{3})[a-z]*\.?\s+(\d{1,2}),?\s+(\d{4})/);
+  if (m && M[m[1].toLowerCase()] != null) return localDateStr(new Date(+m[3], M[m[1].toLowerCase()], +m[2]));
+  m = s.match(/^(\d{4})-(\d{2})-(\d{2})/);
+  if (m) return `${m[1]}-${m[2]}-${m[3]}`;
+  const d = new Date(s);
+  return isNaN(d) ? null : localDateStr(d);
+}
+
+function importHash(s) { let h = 5381; for (let i = 0; i < s.length; i++) h = ((h << 5) + h + s.charCodeAt(i)) | 0; return (h >>> 0).toString(36); }
+
+function guessCategory(name) {
+  const n = name.toLowerCase();
+  if (/crunch|plank|\babs?\b|sit.?up|leg raise|knee raise|russian twist|ab wheel|hollow|dead bug|woodchop|core/.test(n)) return 'Core';
+  if (/run|row(ing)? machine|bike|cycl|elliptical|stair|treadmill|walk|jump rope|ski erg|warm up|cardio/.test(n)) return 'Cardio';
+  const g = (typeof getMuscleGroupForExercise === 'function') ? getMuscleGroupForExercise(name) : null;
+  return ['Push', 'Pull', 'Legs'].includes(g) ? g : 'Hybrid';
+}
+
+// Turn export rows into Topset sessions. Returns { source, sessions, stats }
+function convertHistory(rows, includeWarmups) {
+  if (!rows.length) throw new Error('empty');
+  const cols = Object.keys(rows[0]);
+  const has = c => cols.includes(c);
+  let source, get;
+  if (has('exercise_title') && has('start_time')) {
+    source = 'Hevy';
+    const wKey = has('weight_kg') ? 'weight_kg' : 'weight_lbs', wUnit = wKey === 'weight_kg' ? 'kg' : 'lbs';
+    get = r => ({ key: r.start_time + '|' + r.title, when: r.start_time, title: r.title, notes: r.description, ex: r.exercise_title, exNotes: r.exercise_notes,
+                  order: +r.set_index || 0, type: (r.set_type || 'normal').toLowerCase(), w: r[wKey], wUnit, reps: r.reps, ss: r.superset_id });
+  } else if (has('Exercise Name') && (has('Date') || has('Workout Name'))) {
+    source = 'Strong';
+    const wUnitCol = cols.find(c => /weight unit/i.test(c));
+    const wKey = cols.find(c => /^weight(\s*\((kg|lbs?)\))?$/i.test(c)) || 'Weight';
+    const unitFromHeader = /\(kg\)/i.test(wKey) ? 'kg' : (/\(lbs?\)/i.test(wKey) ? 'lbs' : null);
+    get = r => {
+      const so = String(r['Set Order'] || '');
+      return { key: r['Date'] + '|' + r['Workout Name'], when: r['Date'], title: r['Workout Name'], notes: r['Workout Notes'], ex: r['Exercise Name'], exNotes: r['Notes'],
+               order: parseInt(so) || 0, type: /^w/i.test(so) ? 'warmup' : (/^d/i.test(so) ? 'drop' : (/^f/i.test(so) ? 'failure' : 'normal')),
+               w: r[wKey], wUnit: unitFromHeader || (wUnitCol && /kg/i.test(r[wUnitCol]) ? 'kg' : (data.unit || 'lbs')), reps: r['Reps'] };
+    };
+  } else throw new Error('format');
+
+  const toUnit = data.unit || 'lbs';
+  const conv = (w, from) => {
+    const n = parseFloat(String(w).replace(',', '.'));
+    if (!n) return '';
+    const v = from === toUnit ? n : (toUnit === 'kg' ? n * 0.45359237 : n / 0.45359237);
+    return String(Math.round(v * 10) / 10);
+  };
+
+  const stats = { warmups: 0, timed: 0, badDates: 0, rows: rows.length };
+  const groups = new Map();
+  rows.forEach(r => {
+    const x = get(r);
+    if (!x.ex) return;
+    if (x.type === 'warmup') { if (!includeWarmups) { stats.warmups++; return; } stats.keptWarmups = (stats.keptWarmups || 0) + 1; }
+    const reps = parseInt(x.reps);
+    const weight = conv(x.w, x.wUnit);
+    if (!reps && !weight) { stats.timed++; return; }   // timed / distance-only entries (warm-up cardio, planks)
+    if (!groups.has(x.key)) groups.set(x.key, { x, exercises: new Map() });
+    const g = groups.get(x.key);
+    if (!g.exercises.has(x.ex)) g.exercises.set(x.ex, { name: x.ex, notes: x.exNotes || '', sets: [], ss: (x.ss != null && x.ss !== '') ? String(x.ss) : '' });
+    // Hevy/Strong "failure" = taken to failure: the reps were completed, so they count as a normal set
+    g.exercises.get(x.ex).sets.push({ order: x.order, reps: reps ? String(reps) : '', weight, warm: x.type === 'warmup' });
+  });
+
+  const sessions = [];
+  groups.forEach(g => {
+    const date = parseImportDate(g.x.when);
+    if (!date) { stats.badDates++; return; }
+    const sessKey = importHash(g.x.key);
+    const exercises = [...g.exercises.values()].map(e => {
+      const ordered = e.sets.sort((a, b) => a.order - b.order);
+      const setData = ordered.filter(s => !s.warm).map(s => ({ reps: s.reps, weight: s.weight }));
+      const warmups = ordered.filter(s => s.warm).map(s => ({ reps: s.reps, weight: s.weight }));
+      const valid = setData.filter(s => s.reps && parseFloat(s.weight));
+      const best = valid.length ? valid.reduce((b, s) => parseFloat(s.weight) > parseFloat(b.weight) ? s : b, valid[0]) : (setData[0] || {});
+      const out = { name: e.name, notes: e.notes, sets: setData.length, reps: best.reps || '', weight: best.weight || '', setData };
+      if (warmups.length) out.warmups = warmups;
+      if (e.ss) out.supersetId = 'ss_' + sessKey + '_' + e.ss;
+      return out;
+    }).filter(e => e.setData.length || (e.warmups && e.warmups.length));
+    // A superset needs at least two exercises
+    exercises.forEach(e => { if (e.supersetId && exercises.filter(o => o.supersetId === e.supersetId).length < 2) delete e.supersetId; });
+    if (!exercises.length) return;
+    sessions.push({ id: 'imp_' + source.toLowerCase() + '_' + importHash(g.x.key), date, name: (g.x.title || '').trim(), tags: [], notes: (g.x.notes || '').trim(), exercises, importedFrom: source });
+  });
+  sessions.sort((a, b) => b.date.localeCompare(a.date));
+  return { source, sessions, stats };
+}
+
+let pendingHistoryImport = null;
+
+function importHistoryFile(file) {
+  const reader = new FileReader();
+  reader.onload = e => {
+    try { pendingHistoryImport = { rows: parseCSV(e.target.result), includeWarmups: true }; }
+    catch (_) { showToast("Couldn't read that file"); return; }
+    renderImportPreview();
+    document.getElementById('import-preview').classList.add('open');
+  };
+  reader.readAsText(file);
+}
+
+function renderImportPreview() {
+  const body = document.getElementById('imp-body'), go = document.getElementById('imp-go');
+  let res;
+  try { res = convertHistory(pendingHistoryImport.rows, pendingHistoryImport.includeWarmups); }
+  catch (err) {
+    document.getElementById('imp-title').textContent = "That file isn't supported";
+    body.innerHTML = `Topset can import CSV exports from <strong style="color:var(--text);">Strong</strong> and <strong style="color:var(--text);">Hevy</strong>.<br><br>
+      <strong style="color:var(--text);">Strong:</strong> Settings → Export Data<br><strong style="color:var(--text);">Hevy:</strong> Settings → Export &amp; Import Data → Export Data`;
+    go.style.display = 'none';
+    pendingHistoryImport.result = null;
+    return;
+  }
+  const existingIds = new Set(data.sessions.map(s => s.id));
+  const sameDay = new Set(data.sessions.map(s => s.date + '|' + (s.name || '').trim().toLowerCase()));
+  const fresh = res.sessions.filter(s => !existingIds.has(s.id) && !sameDay.has(s.date + '|' + s.name.toLowerCase()));
+  const dupes = res.sessions.length - fresh.length;
+  const exNames = new Set(); fresh.forEach(s => s.exercises.forEach(e => exNames.add(e.name)));
+  const newEx = [...exNames].filter(n => !findExerciseByName(n)).length;
+  const setCount = fresh.reduce((t, s) => t + s.exercises.reduce((u, e) => u + e.setData.length, 0), 0);
+  const warmCount = fresh.reduce((t, s) => t + s.exercises.reduce((u, e) => u + (e.warmups ? e.warmups.length : 0), 0), 0);
+  const ssCount = fresh.reduce((t, s) => t + new Set(s.exercises.filter(e => e.supersetId).map(e => e.supersetId)).size, 0);
+  const fmt = ds => new Date(ds + 'T12:00:00').toLocaleDateString('en-US', { month: 'short', year: 'numeric' });
+  const range = fresh.length ? `${fmt(fresh[fresh.length - 1].date)} – ${fmt(fresh[0].date)}` : '';
+  pendingHistoryImport.result = { ...res, fresh };
+  const skipped = [];
+  if (res.stats.warmups) skipped.push(`${res.stats.warmups} warm-up set${res.stats.warmups === 1 ? '' : 's'}`);
+  if (res.stats.timed) skipped.push(`${res.stats.timed} timed or cardio entr${res.stats.timed === 1 ? 'y' : 'ies'}`);
+  if (dupes) skipped.push(`${dupes} workout${dupes === 1 ? '' : 's'} already in Topset`);
+  document.getElementById('imp-title').textContent = `Import from ${res.source}`;
+  body.innerHTML = fresh.length ? `
+    <div style="background:var(--surface2);border:1px solid var(--border);border-radius:12px;padding:14px 16px;margin-bottom:14px;">
+      <div style="font-size:22px;font-weight:700;color:var(--text);">${fresh.length} workout${fresh.length === 1 ? '' : 's'}</div>
+      <div>${range}</div>
+      <div style="margin-top:6px;">${setCount.toLocaleString()} working sets · ${exNames.size} exercises${newEx ? ` (${newEx} new to your library)` : ''}</div>
+      ${warmCount || ssCount ? `<div style="margin-top:4px;font-size:13px;">${[warmCount ? `${warmCount.toLocaleString()} warm-up sets, kept as warm-ups` : '', ssCount ? `${ssCount} superset${ssCount === 1 ? '' : 's'}` : ''].filter(Boolean).join(' · ')}</div>` : ''}
+    </div>
+    ${skipped.length ? `<div style="font-size:13px;color:var(--text3);margin-bottom:10px;">Skipping ${skipped.join(', ')}.</div>` : ''}
+    ${res.stats.warmups || warmCount ? `<label style="display:flex;align-items:center;gap:8px;font-size:13px;cursor:pointer;margin-bottom:6px;"><input type="checkbox" ${pendingHistoryImport.includeWarmups ? 'checked' : ''} onchange="pendingHistoryImport.includeWarmups=this.checked;renderImportPreview()" style="width:16px;height:16px;accent-color:var(--accent);"> Keep warm-up sets (they never count toward hints or PRs)</label>` : ''}
+    <div style="font-size:13px;color:var(--text3);">Weights are shown in ${data.unit || 'lbs'}. Nothing in Topset is replaced. Imported workouts are added alongside yours.</div>`
+    : `Everything in this file is already in Topset.${skipped.length ? `<div style="font-size:13px;color:var(--text3);margin-top:8px;">Skipping ${skipped.join(', ')}.</div>` : ''}`;
+  go.style.display = fresh.length ? '' : 'none';
+  go.textContent = `Import ${fresh.length} workout${fresh.length === 1 ? '' : 's'}`;
+}
+
+function closeImportPreview() { document.getElementById('import-preview').classList.remove('open'); pendingHistoryImport = null; }
+
+function confirmHistoryImport() {
+  const r = pendingHistoryImport && pendingHistoryImport.result;
+  if (!r || !r.fresh.length) { closeImportPreview(); return; }
+  // Add any exercises Topset doesn't know yet, so they show in the library and autocomplete
+  const seen = new Map();
+  r.fresh.forEach(s => s.exercises.forEach(e => {
+    const st = seen.get(e.name) || { anyWeight: false };
+    if (e.setData.some(x => parseFloat(x.weight))) st.anyWeight = true;
+    seen.set(e.name, st);
+  }));
+  let added = 0;
+  seen.forEach((st, name) => {
+    if (findExerciseByName(name)) return;
+    data.exercises.push({ id: generateId(), name, category: guessCategory(name), muscle: '', notes: '', bodyweight: !st.anyWeight });
+    added++;
+  });
+  data.sessions.push(...r.fresh);
+  data.sessions.sort((a, b) => (b.date || '').localeCompare(a.date || ''));
+  if (!data.onboarded) data.onboarded = true;
+  save();
+  closeImportPreview();
+  updateDatalist(); populateExerciseSelect && populateExerciseSelect();
+  try { renderLibrary(); } catch (_) {}
+  renderDashboard(); renderLog();
+  showView('home', document.querySelectorAll('.nav-btn')[0]);
+  showToast(`Imported ${r.fresh.length} workouts from ${r.source}${added ? ` · ${added} new exercises` : ''}`);
+}
 
 // ===== NAV =====
 // Tooltip tap support for mobile
@@ -2177,9 +2438,12 @@ function readSessionForm() {
   const exercises = [...document.querySelectorAll('#exercises-container .exercise-block')].map(block => ({
     name: (block.querySelector('.ex-field-name')?.value || '').trim(),
     notes: block.querySelector('.ex-field-notes')?.value || '',
+    supersetId: block.dataset.ss || '',
     setData: [...block.querySelectorAll('.sets-body tr')].map(tr => {
       const w = tr.querySelector('.ex-field-weight');
-      return { reps: tr.querySelector('.ex-field-reps')?.value || '', weight: w ? w.value : '' };
+      const s = { reps: tr.querySelector('.ex-field-reps')?.value || '', weight: w ? w.value : '' };
+      if (tr.classList.contains('warmup')) s.warmup = true;
+      return s;
     })
   }));
   return {
@@ -2238,7 +2502,7 @@ function resumeWorkout() {
     if (qs) qs.style.display = 'none';
     populateCopySessionSelect();
     populateRecentShelf();
-    (d.exercises.length ? d.exercises : [null]).forEach(ex => addExerciseRow(ex && { name: ex.name, notes: ex.notes, sets: ex.setData.length, setData: ex.setData }));
+    (d.exercises.length ? d.exercises : [null]).forEach(ex => addExerciseRow(ex && { name: ex.name, notes: ex.notes, sets: ex.setData.length, setData: ex.setData, supersetId: ex.supersetId || '' }));
     setTimeout(() => {
       updateProgSessionBanner();
       const ov = document.getElementById('prog-session-override');
@@ -2302,6 +2566,7 @@ function addExerciseRowWithHint(ex, last) {
     <div class="exercise-block-header">
       <div class="drag-handle" title="Drag to reorder" style="padding-top:0;color:var(--text3);cursor:grab;font-size:16px;flex-shrink:0;">⠿</div>
       <input list="ex-datalist" type="text" placeholder="Exercise name" value="${ex ? ex.name||'' : ''}" class="ex-field-name">
+      <button type="button" class="ss-link-btn" onclick="toggleSupersetNext(this)" aria-pressed="false" aria-label="Superset with the next exercise" title="Superset with the next exercise"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 13a5 5 0 0 0 7.5.5l3-3a5 5 0 0 0-7-7l-1.7 1.7"/><path d="M14 11a5 5 0 0 0-7.5-.5l-3 3a5 5 0 0 0 7 7l1.7-1.7"/></svg></button>
       <button class="remove-ex" onclick="this.closest('.exercise-block').remove()" title="Remove exercise">×</button>
     </div>
     <table class="sets-table">
@@ -2321,7 +2586,9 @@ function addExerciseRowWithHint(ex, last) {
   `;
 
   const tbody = block.querySelector('.sets-body');
-  setData.forEach((s, i) => addSetRowToTbody(tbody, i + 1, s.reps, s.weight));
+  (ex && Array.isArray(ex.warmups) ? ex.warmups : []).forEach(s => addSetRowToTbody(tbody, 0, s.reps, s.weight, true));
+  setData.forEach((s, i) => addSetRowToTbody(tbody, i + 1, s.reps, s.weight, !!s.warmup));
+  block.dataset.ss = ex && ex.supersetId ? ex.supersetId : '';
 
   // Auto-lookup overload hint when name is typed/selected
   const nameInput = block.querySelector('.ex-field-name');
@@ -2393,6 +2660,50 @@ function addExerciseRowWithHint(ex, last) {
   initTouchDrag(block, container);
 }
 
+// ----- Supersets while logging -----
+function _ssBlocks() { return [...document.querySelectorAll('#exercises-container .exercise-block')]; }
+function toggleSupersetNext(btn) {
+  const blocks = _ssBlocks(), block = btn.closest('.exercise-block'), i = blocks.indexOf(block), next = blocks[i + 1];
+  if (!next) { if (block.dataset.ss) { block.dataset.ss = ''; normalizeSupersets(); } return; }
+  if (block.dataset.ss && block.dataset.ss === next.dataset.ss) {
+    // Break the chain here: everything from `next` onward gets its own group
+    const old = block.dataset.ss, fresh = generateId();
+    for (let j = i + 1; j < blocks.length && blocks[j].dataset.ss === old; j++) blocks[j].dataset.ss = fresh;
+  } else {
+    const id = block.dataset.ss || next.dataset.ss || generateId();
+    const nextOld = next.dataset.ss;
+    block.dataset.ss = id;
+    for (let j = i + 1; j < blocks.length && (j === i + 1 || (nextOld && blocks[j].dataset.ss === nextOld)); j++) blocks[j].dataset.ss = id;
+  }
+  normalizeSupersets();
+  queueHintRefresh();
+  if (typeof queueDraftSave === 'function') queueDraftSave();
+}
+// Keep groups contiguous (after reorders/removals) and draw the bracket + "Superset" tag
+function normalizeSupersets() {
+  const blocks = _ssBlocks();
+  blocks.forEach((b, i) => {
+    const id = b.dataset.ss;
+    if (id && !(blocks[i - 1] && blocks[i - 1].dataset.ss === id) && !(blocks[i + 1] && blocks[i + 1].dataset.ss === id)) b.dataset.ss = '';
+  });
+  blocks.forEach((b, i) => {
+    const id = b.dataset.ss, toNext = !!(id && blocks[i + 1] && blocks[i + 1].dataset.ss === id);
+    b.classList.toggle('ss-linked', !!id);
+    b.classList.toggle('ss-to-next', toNext);
+    const btn = b.querySelector('.ss-link-btn');
+    if (btn) { btn.classList.toggle('on', toNext); btn.setAttribute('aria-pressed', toNext ? 'true' : 'false');
+               btn.title = toNext ? 'Unlink from the next exercise' : 'Superset with the next exercise'; btn.setAttribute('aria-label', btn.title); }
+  });
+}
+// Names of the exercises paired with this one (in order), split into before / after it
+function supersetPartnersFor(block) {
+  const blocks = _ssBlocks(), i = blocks.indexOf(block), id = block.dataset.ss;
+  if (!id) return { before: [], after: [] };
+  const nm = b => (b.querySelector('.ex-field-name')?.value || '').trim();
+  return { before: blocks.slice(0, i).filter(b => b.dataset.ss === id).map(nm).filter(Boolean),
+           after: blocks.slice(i + 1).filter(b => b.dataset.ss === id).map(nm).filter(Boolean) };
+}
+
 // Recalculate every exercise's hint from its current position (fatigue depends on what comes before it)
 function refreshAllHints() {
   if (editingSessionId) return;   // editing a past session: no live hints (same as before)
@@ -2404,14 +2715,14 @@ function refreshAllHints() {
     const bw = isBodyweightEx(name);
     const precedingNames = allBlocks.slice(0, i).map(pb => pb.querySelector('.ex-field-name').value.trim()).filter(Boolean);
     const last = getLastLoggedEx(name);
-    const hint = last ? getOverloadSuggestion(last, bw, precedingNames) : null;
+    const hint = last ? getOverloadSuggestion(last, bw, precedingNames, supersetPartnersFor(b)) : null;
     if (existing) existing.remove();
     if (hint && last) renderHintIntoBlock(b, hint, last, bw);
     b.dataset.hintFor = normExName(name);
   });
 }
 let _hintRefreshTimer = null;
-function queueHintRefresh() { clearTimeout(_hintRefreshTimer); _hintRefreshTimer = setTimeout(refreshAllHints, 60); }
+function queueHintRefresh() { clearTimeout(_hintRefreshTimer); _hintRefreshTimer = setTimeout(() => { normalizeSupersets(); refreshAllHints(); }, 60); }
 
 function renderHintIntoBlock(block, hint, last, bw) {
   if (!hint) return;
@@ -2579,12 +2890,13 @@ function saveInlineExercise(name, btn) {
   showToast(`${name} added to library`);
 }
 
-function addSetRowToTbody(tbody, setNum, reps, weight) {
+function addSetRowToTbody(tbody, setNum, reps, weight, warmup) {
   const tr = document.createElement('tr');
-  tr.className = 'exercise-row';
+  tr.className = 'exercise-row' + (warmup ? ' warmup' : '');
+  reps = reps == null ? '' : String(reps);
   const failed = reps !== '' && (reps === '0' || reps === 'f' || reps === 'F' || /\d+[fF]$/.test(reps));
   tr.innerHTML = `
-    <td>${setNum}</td>
+    <td class="set-num center" onclick="toggleWarmup(this)" title="Tap to mark as a warm-up set"><span>${setNum}</span></td>
     <td><input type="text" class="set-input ex-field-reps${failed?' failed':''}" placeholder="—" value="${reps||''}" inputmode="numeric" oninput="onRepInput(this)"></td>
     <td><input type="text" class="set-input ex-field-weight" placeholder="—" value="${weight||''}" inputmode="decimal"></td>
     <td class="fail-cell"><button type="button" class="fail-btn${failed?' on':''}" onclick="toggleFailSet(this)" aria-pressed="${failed?'true':'false'}" aria-label="Mark set as failed" title="Missed reps? Tap to mark this set failed">F</button></td>
@@ -2615,8 +2927,24 @@ function removeSetRow(btn) {
   renumberSets(tbody);
 }
 
+// Working sets are numbered 1, 2, 3…; warm-ups show W and don't count
 function renumberSets(tbody) {
-  tbody.querySelectorAll('tr').forEach((tr, i) => { tr.querySelector('td:first-child').textContent = i + 1; });
+  let n = 0;
+  tbody.querySelectorAll('tr').forEach(tr => {
+    const td = tr.querySelector('td:first-child');
+    const warm = tr.classList.contains('warmup');
+    const label = warm ? 'W' : String(++n);
+    const span = td.querySelector('span');
+    if (span) span.textContent = label; else td.innerHTML = `<span>${label}</span>`;
+    td.setAttribute('aria-label', warm ? 'Warm-up set. Tap to make it a working set' : `Set ${n}. Tap to mark as warm-up`);
+  });
+}
+
+function toggleWarmup(td) {
+  const tr = td.closest('tr');
+  tr.classList.toggle('warmup');
+  renumberSets(tr.closest('tbody'));
+  if (typeof queueDraftSave === 'function') queueDraftSave();
 }
 
 function onRepInput(input) {
@@ -2648,9 +2976,12 @@ function saveSession() {
     const name = block.querySelector('.ex-field-name').value.trim();
     if (!name) return;
     const notes = block.querySelector('.ex-field-notes').value;
-    const setRows = block.querySelectorAll('.sets-body tr');
+    const allRows = [...block.querySelectorAll('.sets-body tr')];
+    const setRows = allRows.filter(tr => !tr.classList.contains('warmup'));
+    const warmRows = allRows.filter(tr => tr.classList.contains('warmup'));
     const isBW = !!block.querySelector('.bw-badge');
-    const setData = [...setRows].map(tr => {
+    const warmups = warmRows.map(tr => ({ reps: tr.querySelector('.ex-field-reps').value.trim(), weight: (tr.querySelector('.ex-field-weight')?.value || '').trim() })).filter(s => s.reps || s.weight);
+    const setData = setRows.map(tr => {
       const reps = tr.querySelector('.ex-field-reps').value.trim();
       const weightInput = tr.querySelector('.ex-field-weight');
       // For BW exercises, only save weight if the +weight input is visible/active
@@ -2666,13 +2997,16 @@ function saveSession() {
       ? validSets.reduce((best, s) => parseFloat(s.weight) > parseFloat(best.weight) ? s : best, validSets[0])
       : (setData[0] || {});
 
-    exercises.push({
+    const ex = {
       name, notes,
       sets: setData.length,
       reps: bestSet.reps || '',
       weight: bestSet.weight || '',
       setData
-    });
+    };
+    if (warmups.length) ex.warmups = warmups;   // kept apart so hints, PRs and volume only see working sets
+    if (block.dataset.ss) ex.supersetId = block.dataset.ss;
+    exercises.push(ex);
   });
   const tags = document.getElementById('session-tags').value.split(',').map(t=>t.trim()).filter(Boolean);
   const sessionData = { date, name: document.getElementById('session-name').value.trim(), tags, exercises, notes: document.getElementById('session-notes').value.trim() };
@@ -2706,7 +3040,7 @@ function saveAsTemplate() {
     const n = block.querySelector('.ex-field-name').value.trim();
     if (!n) return;
     const setRows = block.querySelectorAll('.sets-body tr');
-    exercises.push({ name: n, sets: setRows.length || '', reps: '', notes: block.querySelector('.ex-field-notes').value });
+    exercises.push({ name: n, sets: [...setRows].filter(tr => !tr.classList.contains('warmup')).length || '', reps: '', notes: block.querySelector('.ex-field-notes').value, supersetId: block.dataset.ss || null });
   });
   const tags = document.getElementById('session-tags').value.split(',').map(t=>t.trim()).filter(Boolean);
   data.templates.push({ id: generateId(), name, tags, exercises });
@@ -3069,7 +3403,10 @@ function getLastLoggedEx(exName) {
       precedingExercises: (s.exercises||[]).slice(0, exIndex).map(e => ({
         name: e.name,
         muscle: getMuscleGroupForExercise(e.name)
-      }))
+      })),
+      // superset partners that came after it (interleaved, so they fatigued it too)
+      supersetAfter: ex.supersetId ? (s.exercises||[]).slice(exIndex + 1).filter(e => e.supersetId === ex.supersetId).map(e => ({ name: e.name, muscle: getMuscleGroupForExercise(e.name) })) : [],
+      supersetted: !!(ex.supersetId && (s.exercises||[]).some((e, j) => j !== exIndex && e.supersetId === ex.supersetId))
     };
   }
   return null;
@@ -3144,10 +3481,11 @@ function getRecent48HrFatigue(targetExName, currentSessionDate) {
 }
 
 // Suggest next weight/reps for progressive overload — set-pattern + fatigue-aware
-function getOverloadSuggestion(last, bw, currentPrecedingNames) {
+function getOverloadSuggestion(last, bw, currentPrecedingNames, currentSS) {
   if (!last) return null;
   const w = last.weight;
   const sets = last.allSets;
+  currentSS = currentSS || { before: [], after: [] };
 
   // --- Within-session fatigue delta ---
   const targetMuscle = getMuscleGroupForExercise(last.name || '');
@@ -3168,6 +3506,29 @@ function getOverloadSuggestion(last, bw, currentPrecedingNames) {
     else if (fatigueDiff === 1) fatigueNote = `⚠ 1 more prior ${targetMuscle.toLowerCase()} exercise than last time`;
     else if (fatigueDiff <= -2) fatigueNote = `${Math.abs(fatigueDiff)} fewer prior ${targetMuscle.toLowerCase()} exercises — fresher than usual`;
     else if (fatigueDiff === -1) fatigueNote = `1 fewer prior ${targetMuscle.toLowerCase()} exercise — slightly fresher`;
+  }
+
+  // --- Supersets: partners are done back-to-back, so they fatigue this lift too ---
+  // Same-muscle partner after it ≈ one more prior same-muscle exercise (3.5%);
+  // any other partner = shorter rest (2.5%). Compared with how it was done last time.
+  if (targetMuscle) {
+    const curAll = [...(currentSS.before || []), ...(currentSS.after || [])];
+    const curSameAfter = (currentSS.after || []).filter(n => getMuscleGroupForExercise(n) === targetMuscle).length;
+    const lastSameAfter = (last.supersetAfter || []).filter(e => e.muscle === targetMuscle).length;
+    const sameDiff = curSameAfter - lastSameAfter;
+    const curRest = curAll.length > 0 ? 1 : 0, lastRest = last.supersetted ? 1 : 0;
+    const restDiff = curRest - lastRest;
+    if (sameDiff || restDiff) {
+      fatigueMultiplier *= (1 - sameDiff * 0.035) * (1 - restDiff * 0.025);
+      fatigueMultiplier = Math.max(0.85, Math.min(1.12, fatigueMultiplier));
+      fatigueDiff += sameDiff + restDiff;
+      let ssNote = '';
+      if (sameDiff > 0 || (restDiff > 0 && curAll.some(n => getMuscleGroupForExercise(n) === targetMuscle))) ssNote = `⚠ Supersetted with ${curAll[0]} (same muscles)`;
+      else if (restDiff > 0) ssNote = `⚠ Supersetted with ${curAll[0]} — less rest than last time`;
+      else if (restDiff < 0) ssNote = 'Not supersetted this time — more rest than last time';
+      else if (sameDiff < 0) ssNote = 'Superset partner works different muscles this time — slightly fresher';
+      if (ssNote) fatigueNote = fatigueNote ? `${fatigueNote} · ${ssNote.replace(/^⚠ /, '')}` : ssNote;
+    }
   }
 
   // --- 48-hour cross-session fatigue ---
@@ -3274,18 +3635,11 @@ function useLibraryWorkout(id) {
   document.getElementById('session-tags').value = (t.tags||[]).join(', ');
   const container = document.getElementById('exercises-container');
   container.innerHTML = '';
-  (t.exercises||[]).forEach((ex, i, arr) => {
+  (t.exercises||[]).forEach(ex => {
     const last = getLastLoggedEx(ex.name);
-    addExerciseRowWithHint(ex, last);
-    // Insert superset connector between paired exercises in the session modal
-    const next = arr[i+1];
-    if (ex.supersetId && next && next.supersetId === ex.supersetId) {
-      const conn = document.createElement('div');
-      conn.style.cssText = 'display:flex;align-items:center;gap:8px;padding:2px 0 4px 4px;';
-      conn.innerHTML = '<div style="width:3px;background:var(--blue);border-radius:2px;align-self:stretch;min-height:8px;flex-shrink:0;"></div><span style="font-size:10px;font-family:DM Mono,monospace;color:var(--blue);letter-spacing:0.5px;text-transform:uppercase;">Superset</span>';
-      container.appendChild(conn);
-    }
+    addExerciseRowWithHint(ex, last);   // superset pairing rides along on ex.supersetId
   });
+  normalizeSupersets();
   showToast(`Loaded: ${t.name}`);
 }
 
@@ -3445,6 +3799,7 @@ function loadTemplateIntoModal(id) {
   const container = document.getElementById('exercises-container');
   container.innerHTML = '';
   (t.exercises||[]).forEach(ex => addExerciseRow(ex));
+  normalizeSupersets();
   document.getElementById('template-load-select').value = '';
 }
 
@@ -3523,6 +3878,7 @@ function renderHome() {
           <div class="home-list">Add exercises as you go. Topset suggests your next weights from what you log.</div>
         </div>
         <button type="button" class="home-start" onclick="openModal()">Start a workout</button>
+        <label class="home-link" style="cursor:pointer;text-align:center;">Coming from Strong or Hevy? Import your history<input type="file" accept=".csv,text/csv" onchange="if(this.files[0])importHistoryFile(this.files[0]);this.value=''" style="display:none;"></label>
         <button type="button" class="home-link" onclick="goPrograms()">Or set up a program</button>
       </div>`;
   } else if (nx) {
@@ -3645,7 +4001,10 @@ function sessionCardHtml(s, open) {
     }, 0);
     const exRows = (s.exercises||[]).map(ex => {
       // Per-set display: if setData exists use it, otherwise fall back to flat
-      const sets = ex.setData && ex.setData.length ? ex.setData : (ex.sets ? Array.from({length: parseInt(ex.sets)||1}, () => ({reps: ex.reps, weight: ex.weight})) : [{reps: ex.reps, weight: ex.weight}]);
+      const working = ex.setData && ex.setData.length ? ex.setData : (ex.sets ? Array.from({length: parseInt(ex.sets)||1}, () => ({reps: ex.reps, weight: ex.weight})) : [{reps: ex.reps, weight: ex.weight}]);
+      const sets = [...(ex.warmups || []).map(w => ({ ...w, _warm: true })), ...working];
+      const ssWith = ex.supersetId ? (s.exercises || []).filter(e => e !== ex && e.supersetId === ex.supersetId).map(e => e.name) : [];
+      let workNo = 0;
       const setRows = sets.map((sd, i) => {
         const w = parseFloat(sd.weight), r = parseFloat(sd.reps);
         let rmHtml = '';                                   // fresh per set (was an undeclared shared variable)
@@ -3653,18 +4012,19 @@ function sessionCardHtml(s, open) {
         const failMatch = repsVal.match(/^(\d+)[fF]$/);
         const failed = repsVal === '0' || repsVal.toLowerCase() === 'f' || !!failMatch;
         const repCount = failMatch ? parseInt(failMatch[1]) : parseFloat(repsVal);
-        if (w && repCount && !failed) {
+        if (w && repCount && !failed && !sd._warm) {
           rmHtml = `<span class="est-badge est-1rm" title="Est. 1RM">~${Math.round(estRM(w,repCount,1))}</span>`;
         }
+        const setLabel = sd._warm ? '<span style="color:#ffb454;">Warm-up</span>' : `Set ${++workNo}`;
         const weightDisplay = sd.addedWeight && sd.weight
           ? `<span style="color:var(--blue);font-family:'DM Mono',monospace;">+${sd.weight}</span>`
           : (sd.weight || '—');
         const repDisplay = failed
           ? (failMatch ? `<span style="font-family:'DM Mono',monospace;">${failMatch[1]}</span><span style="color:var(--red);font-size:10px;font-family:'DM Mono',monospace;margin-left:1px;">F</span>` : `<span style="color:var(--red);font-size:11px;">fail</span>`)
           : (repsVal||'—');
-        return `<tr style="${failed ? 'opacity:0.6;' : ''}">
-          <td class="ex-name-cell" style="color:var(--text3);font-size:11px;font-family:'DM Mono',monospace;padding-left:8px;">${i===0 ? `<span style="color:var(--text);font-size:13px;font-family:'DM Sans',sans-serif;font-weight:500;">${ex.name}</span>` : ''}</td>
-          <td class="mono" style="color:var(--text3);font-size:11px;">Set ${i+1}</td>
+        return `<tr style="${failed || sd._warm ? 'opacity:0.6;' : ''}">
+          <td class="ex-name-cell" style="color:var(--text3);font-size:11px;font-family:'DM Mono',monospace;padding-left:8px;${ssWith.length ? 'border-left:2px solid var(--accent);' : ''}">${i===0 ? `<span style="color:var(--text);font-size:13px;font-family:'DM Sans',sans-serif;font-weight:500;">${ex.name}</span>${ssWith.length ? `<div style="font-size:11px;color:var(--accent);font-family:'DM Sans',sans-serif;">Superset with ${ssWith.join(', ')}</div>` : ''}` : ''}</td>
+          <td class="mono" style="color:var(--text3);font-size:11px;">${setLabel}</td>
           <td class="mono">${repDisplay}</td>
           <td class="mono">${weightDisplay}</td>
           <td style="font-size:11px;">${rmHtml}</td>
@@ -4082,6 +4442,10 @@ function computePRMap() {
         allSets = [{ reps: parseFloat(ex.reps), weight: parseFloat(ex.weight), failed: false, setIndex: 0 }];
       }
 
+      const ssPartners = ex.supersetId ? (s.exercises || []).filter(e => e !== ex && e.supersetId === ex.supersetId) : [];
+      const myMuscle = ssPartners.length ? getMuscleGroupForExercise(ex.name) : null;
+      const ssCredit = !ssPartners.length ? 0 : (ssPartners.some(e => myMuscle && getMuscleGroupForExercise(e.name) === myMuscle) ? 0.05 : 0.02);
+
       allSets.forEach(set => {
 
         // Count how many quality sets (same or heavier weight, non-failed) came before this set
@@ -4090,8 +4454,10 @@ function computePRMap() {
         const fatigueSetCount = precedingSets.length;
 
         // Fatigue-adjusted 1RM: each prior working set at ≥85% of this weight
-        // conservatively adds ~2.5% back, capped at +10% (4 sets)
-        const fatigueMultiplier = 1 + Math.min(fatigueSetCount * 0.025, 0.10);
+        // conservatively adds ~2.5% back (max +10%), plus superset credit:
+        // same-muscle partner +5%, any other partner +2% (less rest). Total capped at +12.5%.
+        const setCredit = Math.min(fatigueSetCount * 0.025, 0.10);
+        const fatigueMultiplier = 1 + Math.min(setCredit + ssCredit, 0.125);
         const adjustedWeight = set.weight * fatigueMultiplier;
 
         const raw1RM = epley1RM(set.weight, set.reps);
@@ -4104,6 +4470,7 @@ function computePRMap() {
             reps: set.reps,
             fatigueSetCount,
             fatigueMultiplier,
+            ssCredit,
             totalSetsInSession: allSets.length,
             raw1RM,
             adjusted1RM,
@@ -4143,8 +4510,8 @@ function renderPRs() {
     const adj2RM = Math.round(estRM(pr.adjusted1RM, 1, 2));
     const adj3RM = Math.round(estRM(pr.adjusted1RM, 1, 3));
 
-    const fatigueNote = pr.fatigueSetCount > 0
-      ? `<span title="Fatigue-adjusted: ${pr.fatigueSetCount} prior working set${pr.fatigueSetCount>1?'s':''} accounted for (+${Math.round((pr.fatigueMultiplier-1)*100)}%)" style="font-size:10px;color:var(--blue);font-family:'DM Mono',monospace;cursor:help;">adj.</span>`
+    const fatigueNote = (pr.fatigueSetCount > 0 || pr.ssCredit > 0)
+      ? `<span title="Fatigue-adjusted (+${Math.round((pr.fatigueMultiplier-1)*100)}%): ${pr.fatigueSetCount} prior working set${pr.fatigueSetCount===1?'':'s'}${pr.ssCredit ? ', done in a superset' : ''}" style="font-size:10px;color:var(--blue);font-family:'DM Mono',monospace;cursor:help;">adj.</span>`
       : `<span title="No prior sets — raw estimate" style="font-size:10px;color:var(--text3);font-family:'DM Mono',monospace;cursor:help;">raw</span>`;
 
     const contextNote = pr.fatigueSetCount > 0
@@ -5542,12 +5909,53 @@ function setUser(user) {
 }
 
 function openAccount() {
+  try { hideDeleteAccount(); } catch (_) {}
   if (!currentUser) { showAuthScreen(); return; }
   document.getElementById('account-email').textContent = currentUser.email;
   document.getElementById('account-panel').classList.add('open');
 }
 function closeAccount() {
   document.getElementById('account-panel').classList.remove('open');
+}
+
+function showDeleteAccount() {
+  document.getElementById('acct-main').style.display = 'none';
+  document.getElementById('acct-delete').style.display = 'block';
+  const i = document.getElementById('delete-confirm-input'); i.value = '';
+  document.getElementById('delete-error').textContent = '';
+  setTimeout(() => i.focus(), 50);
+}
+function hideDeleteAccount() {
+  document.getElementById('acct-delete').style.display = 'none';
+  document.getElementById('acct-main').style.display = 'block';
+}
+
+// Permanently delete the account (Apple requires in-app deletion). Server side: the
+// delete_my_account() database function removes this user's row in user_data and their login.
+async function deleteAccount() {
+  const err = document.getElementById('delete-error');
+  if (document.getElementById('delete-confirm-input').value.trim().toUpperCase() !== 'DELETE') {
+    err.textContent = 'Type DELETE to confirm.'; return;
+  }
+  if (!window.sb || !currentUser) { err.textContent = "You're not signed in."; return; }
+  const btn = document.getElementById('delete-account-btn');
+  btn.disabled = true; btn.textContent = 'Deleting…';
+  try { if (window.TopsetSync) await TopsetSync.stop(); } catch (_) {}   // stop syncing so nothing re-uploads
+  try {
+    const { error } = await window.sb.rpc('delete_my_account');
+    if (error) throw error;
+  } catch (e) {
+    btn.disabled = false; btn.textContent = 'Delete permanently';
+    err.textContent = "Couldn't delete your account. Check your connection and try again.";
+    console.error('[Topset] delete account failed', e);
+    try { if (window.TopsetSync && currentUser) TopsetSync.start(currentUser); } catch (_) {}
+    return;
+  }
+  try { await window.sb.auth.signOut(); } catch (_) {}
+  // Clear everything Topset stored on this device, including old local backups
+  try { Object.keys(localStorage).filter(k => k.startsWith('topset')).forEach(k => localStorage.removeItem(k)); } catch (_) {}
+  try { sessionStorage.setItem('topset_account_deleted', '1'); } catch (_) {}
+  location.reload();
 }
 
 async function signOut() {
@@ -5560,6 +5968,9 @@ async function signOut() {
 }
 
 (async function startAuth() {
+  let justDeleted = false;
+  try { justDeleted = sessionStorage.getItem('topset_account_deleted') === '1'; sessionStorage.removeItem('topset_account_deleted'); } catch (_) {}
+  if (justDeleted) setTimeout(() => { try { showAuthNotice('Your account and all of its data have been deleted.'); } catch (_) {} }, 50);
   try {
     if (!window.sb) { afterAuthGate(); return; }   // no backend: behave exactly as before
     // Backup detection in case the URL check misses a reset link
